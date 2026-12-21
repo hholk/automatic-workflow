@@ -17,18 +17,8 @@ Resolve `--role teacher --route teacher` for tool-free `aw-teacher` on
 selects `aw-venice-teacher` on `venice-responses/openai-gpt-63-astra` via
 `codex-router`. Both use high reasoning.
 
-Use the complete returned binding for explicit native model selection. For T3
-Code on any main provider, resolve with `--host t3 --provider-host codex` and
-follow the host's live orchestration instructions. In `delegate_task` use
-`providerInstanceId: "codex"` and the returned model. Omit options for DeepSeek.
-For a permitted Terra fallback set `options: { reasoningEffort: "medium" }`.
-For Astra use `options: { reasoningEffort: "high" }`. When main itself runs
-Astra, pass `--main-model <model>` for `--role teacher --route teacher` and
-dispatch `delegate_task` with `providerInstanceId: "antigravity"`,
-`model: "gemini-4-neon"`, and `options: { thought_level: "high" }`.
-Follow host restrictions on retries and resuming delegates. If a new call is
-required, preserve the stable teacher prefix and send the compact case plus delta. Bindings do not grant
-dispatch permission or prove runtime availability.
+Use the complete returned binding for explicit native model selection. For
+delegation inside T3, use the [T3 Code route](#t3-code-delegation).
 
 Supply `--actors <file>` only for observed native/provider metadata. The resolver
 reports capability as unverified. Inspect model and reasoning metadata on the
@@ -51,3 +41,31 @@ Context7 for current library facts) and supported fetch tools for evidence; skip
 unavailable or non-decisive calls. Read
 [setup](setup.md) for installation/reload failures. Reload the host after global
 installation so it discovers the changed fixed roles.
+
+## T3 Code delegation
+
+Resolve the binding with `--host t3 --provider-host codex` and follow the
+live orchestration instructions. For an app-owned delegation from Codex:
+
+1. Call the local `mcp__t3_code.orchestrator_capabilities` once before the
+   first dispatch. Check that `parentThreadId` identifies the active T3 thread
+   and that the selected provider and model support child tasks.
+2. Select `mcp__t3_code_direct.delegate_task`, the tool bound to that T3
+   session. If tools are deferred, search for the full namespace and verify
+   the tool's namespace before calling it.
+3. If the direct tool remains absent or reports that `tools/list` omitted it,
+   report `BLOCKED_ENVIRONMENT` with the exact namespace and error. Do not
+   substitute a T3 app connector such as `t3vps`, a relay, the CLI, or a native
+   subagent for a missing T3 delegation tool.
+
+Use `providerInstanceId: "codex"` and the returned model. Omit options for
+DeepSeek. For a permitted Terra fallback set
+`options: { reasoningEffort: "medium" }`. For Astra use
+`options: { reasoningEffort: "high" }`. When main itself runs Astra, pass
+`--main-model <model>` for `--role teacher --route teacher` and dispatch with
+`providerInstanceId: "antigravity"`, `model: "gemini-4-neon"`, and
+`options: { thought_level: "high" }`.
+
+Follow host restrictions on retries and resuming delegates. If a new call is
+required, preserve the stable teacher prefix and send the compact case plus
+delta. Bindings do not grant dispatch permission or prove runtime availability.
